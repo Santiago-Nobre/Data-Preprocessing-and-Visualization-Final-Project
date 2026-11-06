@@ -30,6 +30,11 @@ These are on the visit table, one value per visit.
 
 | Flag | Rows | Patients | True when |
 |---|---|---|---|
+| `flag_age_invalid` | 103 | 5 | The recorded age was above 110. |
+| `flag_age_imputed` | 82 | 4 | The age was imputed because the patient had no valid age. |
+| `flag_profile_conflict` | 227 | 11 | The patient had different gender, marital status or profession values across visits (all of their visits are flagged). |
+| `flag_profession_corrected` | 109 | 6 | An under-18's adult job was changed to Student. |
+| `flag_income_extreme` | 21 | 10 | The recorded income was above 200,000 and was replaced with the patient's median. |
 
 ## Person 2
 
@@ -53,8 +58,3 @@ These are on the visit table, one value per visit.
 | Flag | Rows | Patients | True when |
 |---|---|---|---|
 | `flag_duration_invalid` | 10 | 10 | The recorded duration was above 120 minutes and was set to missing. |
-| `flag_age_invalid` | 103 | 5 | The recorded age was above 110. |
-| `flag_age_imputed` | 82 | 4 | The age was imputed because the patient had no valid age. |
-| `flag_profile_conflict` | 227 | 11 | The patient had different gender, marital status or profession values across visits (all of their visits are flagged). |
-| `flag_profession_corrected` | 109 | 6 | An under-18's adult job was changed to Student. |
-| `flag_income_extreme` | 21 | 10 | The recorded income was above 200,000 and was replaced with the patient's median. |
