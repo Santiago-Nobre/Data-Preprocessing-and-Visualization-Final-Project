@@ -20,3 +20,20 @@ Built by `features_profile(df)` from the visit table after `clean_profile(df)`. 
 | `income_group` | Patient's income band: No income, Low, Lower-middle, Upper-middle or High | No income if `income` is 0. Otherwise the patients with an income are split into 4 equal-sized groups by `income` (`pd.qcut`). Current cutoffs are about 42,240, 44,800 and 47,400. | Person 1 |
 | `flag_age_imputed` | True if the patient's age is imputed rather than recorded | True if any of the patient's visits has `flag_age_imputed`, meaning they had no valid age (4 patients) | Person 1 |
 | `flag_profession_corrected` | True if the patient's profession was corrected to Student | True if any of the patient's visits has `flag_profession_corrected`, meaning an under-18 listed with an adult job (6 patients) | Person 1 |
+
+## Person 2
+
+Built by `features_visits(df)` from the visit table after `clean_visits(df)`. See the Person 2 section of [Decision_Log.md](Decision_Log.md) for how each column was cleaned. All recency features use the shared reference date, 1 July 2024 (`REFERENCE_DATE`).
+
+| Feature | Definition | How it was calculated | Owner |
+|---|---|---|---|
+| `visit_count` | Number of visits the patient made between January and June 2024 | The number of the patient's rows in the visit table, after the 8 exact duplicates were removed. The 57 pairs of visits with the same patient, date and department are real repeat visits and are both counted. Ranges from 9 to 39 (mean 20). | Person 2 |
+| `visit_n_departments` | Number of different departments the patient visited | The number of unique values of `department` across the patient's visits. Ranges from 5 to 13. | Person 2 |
+| `visit_top_department` | The department the patient visited most often | The department with the most visits. 167 patients have a tie, which is broken by the department visited most recently, then alphabetically (only 1 patient needs the alphabetical rule). | Person 2 |
+| `visit_top_department_share` | Share of the patient's visits that were in their top department, from 0 to 1 | Visits in `visit_top_department` divided by `visit_count`. Ranges from 0.11 to 0.45 (median 0.20), so most patients spread their visits across many departments. | Person 2 |
+| `visit_avg_duration` | Patient's average consultation duration, in minutes | The mean of `duration_min` across the patient's visits. The 10 durations above 120 minutes were set to missing in `clean_visits` and are skipped by the mean, so those patients get the average of their other visits. Ranges from about 48 to 86. | Person 2 |
+| `visit_days_since_first` | Days from the patient's first visit to 1 July 2024 | `REFERENCE_DATE` minus the patient's earliest `visit_date`, in days. Ranges from 126 to 182. | Person 2 |
+| `visit_days_since_last` | Days from the patient's last visit to 1 July 2024 (recency) | `REFERENCE_DATE` minus the patient's latest `visit_date`, in days. A low value means a recent visit. Ranges from 1 to 53 (median 6.5). | Person 2 |
+| `visit_per_month` | Patient's average number of visits per month | `visit_count` divided by the months from the first visit to `REFERENCE_DATE` (`visit_days_since_first` / 30.44, the average month length). This uses each patient's own active period, so the 17 patients who start in February are not undercounted. Almost the same as `visit_count` (correlation 0.97), because 483 patients start in January. | Person 2 |
+
+The visit-level flag `flag_duration_invalid` (True for the 10 visits whose recorded duration was above 120 minutes) stays on the visit table and is not an ABT feature. Its effect on the ABT is only through `visit_avg_duration`.
