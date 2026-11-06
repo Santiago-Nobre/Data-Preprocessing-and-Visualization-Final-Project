@@ -30,6 +30,29 @@ These are on the visit table, one value per visit.
 
 | Flag | Rows | Patients | True when |
 |---|---|---|---|
+
+## Person 2
+
+Columns owned: patient_id, visit_date, department, duration_min. All changes are made in `clean_visits(df)`, which runs first in the final merge. It is the only function that removes rows.
+
+Row counts are from the raw file (10,008 rows), except where a row says it is counted after removing the exact duplicates.
+
+| Column | Problem | Rows affected | Decision | Reason |
+|---|---|---|---|---|
+| All 16 columns | Exact duplicates: rows identical in every column | 8 rows, 8 patients | Remove (the extra copy; the original is kept) | All 16 columns match, including duration, price, coverage and satisfaction, so each one is a second copy of the same visit and not a separate visit. Keeping them would count those visits twice. The same 8 rows are found whether the check uses only patient_id, visit_date, department and duration_min or all 16 columns. No patient is lost: there are still 500. |
+| patient_id, visit_date, department | Same patient, date and department on 2 rows, but other values differ | 114 rows (57 pairs), 54 patients, counted after removing the exact duplicates | No change (kept as real repeat visits) | Duration and price differ in all 57 pairs, satisfaction in 46 and coverage in 50, while the patient's details never differ. A double entry would repeat the values. Several visits on one day are also normal in this data: 571 rows are a patient's second visit on the same day, in any department. |
+| duration_min | Durations far above the normal range (228 to 600 minutes) | 10 rows, 10 patients | Set to missing and flag (`flag_duration_invalid`) | Every department runs from 15 to 120 minutes, and nothing lies between 120 and 228, so 120 is a natural cutoff. The visits themselves are real (normal prices of £155–£308 and normal ratings), so only the duration is removed and the row is kept. The durations are not imputed: `visit_avg_duration` skips missing values, so these patients get the average of their other visits instead of a guessed value. |
+| patient_id, visit_date, department, duration_min | Checked for missing values | 0 | No change | None of the 4 columns has a blank. |
+| department | Checked for inconsistent labels | 0 | No change | 13 labels, and still 13 when capitals and spaces are ignored. |
+| visit_date | Checked for dates outside the study period | 0 | No change | Every date is between 1 January and 30 June 2024, the period the brief describes. |
+
+### Flag columns added
+
+These are on the visit table, one value per visit.
+
+| Flag | Rows | Patients | True when |
+|---|---|---|---|
+| `flag_duration_invalid` | 10 | 10 | The recorded duration was above 120 minutes and was set to missing. |
 | `flag_age_invalid` | 103 | 5 | The recorded age was above 110. |
 | `flag_age_imputed` | 82 | 4 | The age was imputed because the patient had no valid age. |
 | `flag_profile_conflict` | 227 | 11 | The patient had different gender, marital status or profession values across visits (all of their visits are flagged). |
