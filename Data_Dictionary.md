@@ -37,3 +37,15 @@ Built by `features_visits(df)` from the visit table after `clean_visits(df)`. Se
 | `visit_per_month` | Patient's average number of visits per month | `visit_count` divided by the months from the first visit to `REFERENCE_DATE` (`visit_days_since_first` / 30.44, the average month length). This uses each patient's own active period, so the 17 patients who start in February are not undercounted. Almost the same as `visit_count` (correlation 0.97), because 483 patients start in January. | Person 2 |
 
 The visit-level flag `flag_duration_invalid` (True for the 10 visits whose recorded duration was above 120 minutes) stays on the visit table and is not an ABT feature. Its effect on the ABT is only through `visit_avg_duration`.
+
+## Person 4
+
+Built by `features_satisfaction(df)` from the visit table after `clean_satisfaction(df)`. Ratings of 6 are missing at this point, so they are left out of every feature below.
+
+| Feature | Definition | How it was calculated | Owner |
+|---|---|---|---|
+| `sat_avg` | Patient's average satisfaction rating (1-5) | Mean of the patient's valid ratings | Person 4 |
+| `sat_min` | Patient's lowest satisfaction rating | Minimum of the patient's valid ratings | Person 4 |
+| `sat_low_share` | Share of the patient's ratings that are low | Number of ratings of 2 or below divided by the number of valid ratings | Person 4 |
+| `sat_n_ratings` | Number of valid ratings the patient gave | Count of non-missing ratings | Person 4 |
+| `sat_n_invalid` | Number of the patient's ratings that were out of range | Sum of `flag_satisfaction_invalid` | Person 4 |

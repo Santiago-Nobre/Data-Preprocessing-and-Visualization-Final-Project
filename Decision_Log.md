@@ -58,3 +58,20 @@ These are on the visit table, one value per visit.
 | Flag | Rows | Patients | True when |
 |---|---|---|---|
 | `flag_duration_invalid` | 10 | 10 | The recorded duration was above 120 minutes and was set to missing. |
+
+## Person 4
+
+Columns owned: satisfaction. All changes are made in `clean_satisfaction(df)`. No rows are removed.
+
+Row counts are from the raw file (10,008 rows).
+
+| Column | Problem | Rows affected | Decision | Reason |
+|---|---|---|---|---|
+| satisfaction | Rating of 6 on a 1-5 scale | 719 rows, 372 patients (472 in General Practice, 243 in ENT, 4 elsewhere) | Set to missing and flag (`flag_satisfaction_invalid`) | 6 is impossible on the scale. Ratings 1-5 are spread almost evenly in every department, and the 6s sit on top of that, so they are not a hidden 5. Capping to 5 or keeping them would make General Practice and ENT the two best departments (3.6-4.1) only because of the bad values. With them set to missing, General Practice becomes the lowest (2.85) and ENT is average (3.02). We can't know the real rating, so we don't guess one. |
+| satisfaction | Checked for blanks and values below 1 | 0 | No change | No blanks, and the minimum is 1. |
+
+### Flag columns added
+
+| Flag | Rows | Patients | True when |
+|---|---|---|---|
+| `flag_satisfaction_invalid` | 719 | 372 | The recorded rating was outside 1-5 (all were 6) and was set to missing. |
