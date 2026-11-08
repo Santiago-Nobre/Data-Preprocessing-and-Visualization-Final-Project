@@ -59,6 +59,36 @@ These are on the visit table, one value per visit.
 |---|---|---|---|
 | `flag_duration_invalid` | 10 | 10 | The recorded duration was above 120 minutes and was set to missing. |
 
+## Person 3
+
+Columns owned: price, coverage, insurance_provider. All changes are made in `clean_money(df)`. No rows are removed.
+
+Row counts are from the raw file (10,008 rows). After Person 2 removes the 8 exact duplicates, blank coverage drops from 50 to 49 rows. Nothing else changes.
+
+All decisions use one rule found in the data: on every visit, coverage = price × the provider's rate (Provider A 80%, B 90%, C 70%, D 100%, None 0%). It holds to the penny on all visits except the 8 errors below.
+
+| Column | Problem | Rows affected | Decision | Reason |
+|---|---|---|---|---|
+| insurance_provider | Blank, for patients with a provider on another visit | 62 rows, 45 patients | Impute (from the patient's other visits) and flag (`flag_provider_imputed`) | Blank means "not recorded", not "no insurance": 92 of the 104 blank visits have a coverage above 0. The blanks look MAR: they are concentrated in ENT (2.9%) and General Practice (2.2%), against less than 0.4% elsewhere, so they are filled from related information rather than a global value. A patient never has two different providers, and on all 62 rows the coverage matches the provider from the patient's other visits. |
+| insurance_provider | Blank on every visit | 42 rows, 2 patients (1013, 1014) | Impute (Provider C and Provider B) and flag (`flag_provider_imputed`) | Their coverage is exactly 70% of the price on all 18 visits of patient 1013 and exactly 90% on all 24 visits of patient 1014, which are the rates of Provider C and B. The patients are kept because the rest of their data is complete. |
+| insurance_provider | "None" | 1,806 rows, 90 patients | No change | "None" is a real value (no insurance), confirmed by coverage being 0 on every one of these visits that has a coverage recorded. load_data keeps it as text. |
+| price | Extreme prices, from about 25,300 to 40,000 | 7 rows, 7 patients | Correct (remove the two extra digits) and flag (`flag_price_corrected`) | The IQR rule on the whole column flags 241 visits, almost all normal Emergency visits, because each department has its own price band (£50–100 up to £200–400). Inside each department it flags only these 7, and every other price is at most 398.74. Each is a normal price with two extra digits ("99" or "00") typed after the third digit (399.18 → 39,999.18). For the 2 insured visits, removing them gives exactly the price their coverage implies, while dividing by 100 does not. The other 5 follow the same pattern and fall inside their department's band. Removing the rows would lose 7 real visits, and capping at the upper fence (about £366–£514) would give prices above every real price of their department. |
+| coverage | Blank, patient without insurance | 21 rows | Impute (0) and flag (`flag_coverage_imputed`) | Patients without insurance never have a coverage above 0. |
+| coverage | Blank, insured patient (Provider B and D) | 29 rows | Impute (price × the provider's rate) and flag (`flag_coverage_imputed`) | The blanks look MCAR (spread over providers and uncorrelated with price, age, satisfaction or duration). The rule gives the exact value on every other visit, so it is used instead of a mean or median. |
+| coverage | Coverage £100, £10 or £4 above the rule, and higher than the price | 6 rows, 6 patients | Correct (to price × the provider's rate) and flag (`flag_coverage_corrected`) | An insurer can't pay more than the consultation price, and the round differences show typing errors. |
+| price, coverage | Checked for blanks in price and negative values | 0 | No change | Price has no blanks, and no price or coverage is negative. |
+
+### Flag columns added
+
+These are on the visit table, one value per visit.
+
+| Flag | Rows | Patients | True when |
+|---|---|---|---|
+| `flag_provider_imputed` | 104 | 47 | The provider was blank and was filled from the patient's other visits or from their coverage rate. |
+| `flag_price_corrected` | 7 | 7 | The price was outside its department's IQR fences and two extra digits were removed. |
+| `flag_coverage_imputed` | 50 | 33 | The coverage was blank and was filled with price × the provider's rate. |
+| `flag_coverage_corrected` | 6 | 6 | The coverage broke the provider rule and was recalculated as price × the provider's rate. |
+
 ## Person 4
 
 Columns owned: satisfaction. All changes are made in `clean_satisfaction(df)`. No rows are removed.

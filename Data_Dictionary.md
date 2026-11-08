@@ -38,6 +38,22 @@ Built by `features_visits(df)` from the visit table after `clean_visits(df)`. Se
 
 The visit-level flag `flag_duration_invalid` (True for the 10 visits whose recorded duration was above 120 minutes) stays on the visit table and is not an ABT feature. Its effect on the ABT is only through `visit_avg_duration`.
 
+## Person 3
+
+Built by `features_money(df)` from the visit table after `clean_money(df)`. See the Person 3 section of [Decision_Log.md](Decision_Log.md) for how each column was cleaned. Every visit's coverage follows the provider rule: coverage = price × the provider's rate (Provider A 80%, B 90%, C 70%, D 100%, None 0%). Out-of-pocket is price − coverage on each visit (the team's shared definition). Amounts are in pounds (£), over January to June 2024.
+
+| Feature | Definition | How it was calculated | Owner |
+|---|---|---|---|
+| `insurance_provider` | Patient's insurance provider: Provider A, B, C, D, or None (no insurance) | The patient's provider, which is the same on every visit. Blank providers were filled from the patient's other visits, or, for 2 patients with none on any visit, from the rate their coverage matches. 90 patients have no insurance. | Person 3 |
+| `fin_total_price` | Total price of the patient's consultations | Sum of `price` across the patient's visits, after the 7 corrected prices. Ranges from about 1,530 to 6,230 (median 3,253). | Person 3 |
+| `fin_avg_price` | Average price of one of the patient's consultations | Mean of `price` across the patient's visits. Ranges from about 126 to 245. | Person 3 |
+| `fin_total_coverage` | Total amount paid by the patient's insurer | Sum of `coverage` across the patient's visits. 0 for patients without insurance. | Person 3 |
+| `fin_avg_coverage` | Average amount paid by the insurer per consultation | Mean of `coverage` across the patient's visits | Person 3 |
+| `fin_total_out_of_pocket` | Total amount the patient paid themselves | Sum of `price − coverage` across the patient's visits. 0 for Provider D patients, up to about 5,656 for patients without insurance (median 611). | Person 3 |
+| `fin_avg_out_of_pocket` | Average amount the patient paid themselves per consultation | Mean of `price − coverage` across the patient's visits | Person 3 |
+
+A "share of the cost covered by insurance" feature is left out on purpose: because coverage is always price × the provider's rate, it would only repeat `insurance_provider` as a number. The visit-level flags `flag_provider_imputed`, `flag_price_corrected`, `flag_coverage_imputed` and `flag_coverage_corrected` stay on the visit table and are not ABT features, because every corrected value is exact or follows the provider rule.
+
 ## Person 4
 
 Built by `features_satisfaction(df)` from the visit table after `clean_satisfaction(df)`. Ratings of 6 are missing at this point, so they are left out of every feature below.
