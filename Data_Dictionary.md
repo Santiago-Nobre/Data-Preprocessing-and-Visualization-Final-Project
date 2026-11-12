@@ -2,6 +2,10 @@
 
 One row per feature in the ABT (`ABT_city_hospital.csv`, one row per patient, indexed by `patient_id`), in the format from the team split: feature name | definition | how it was calculated | owner.
 
+The ABT is built in Part B of `City_Hospital_Final.ipynb` from the merged, cleaned visit table (10,000 visits after the 8 exact duplicates are removed). It has 500 rows and 32 features: 12 from Person 1, 8 from Person 2, 7 from Person 3 and 5 from Person 4, with no missing values. All ranges below come from that merged run.
+
+To read the file, use `pd.read_csv("ABT_city_hospital.csv", index_col="patient_id", keep_default_na=False, na_values=[""])`. With pandas' default settings, the text "None" in `family_history` (99 patients) and `insurance_provider` (90 patients) is read as missing, although it is a real value: no family history of these diseases, and no insurance.
+
 ## Person 1
 
 Built by `features_profile(df)` from the visit table after `clean_profile(df)`. See the Person 1 section of [Decision_Log.md](Decision_Log.md) for how each column was cleaned.
@@ -60,8 +64,10 @@ Built by `features_satisfaction(df)` from the visit table after `clean_satisfact
 
 | Feature | Definition | How it was calculated | Owner |
 |---|---|---|---|
-| `sat_avg` | Patient's average satisfaction rating (1-5) | Mean of the patient's valid ratings | Person 4 |
-| `sat_min` | Patient's lowest satisfaction rating | Minimum of the patient's valid ratings | Person 4 |
-| `sat_low_share` | Share of the patient's ratings that are low | Number of ratings of 2 or below divided by the number of valid ratings | Person 4 |
-| `sat_n_ratings` | Number of valid ratings the patient gave | Count of non-missing ratings | Person 4 |
-| `sat_n_invalid` | Number of the patient's ratings that were out of range | Sum of `flag_satisfaction_invalid` | Person 4 |
+| `sat_avg` | Patient's average satisfaction rating (1-5) | Mean of the patient's valid ratings. Ranges from 1.92 to 4.07 (median 3.00). | Person 4 |
+| `sat_min` | Patient's lowest satisfaction rating | Minimum of the patient's valid ratings. It is 1 for 487 of the 500 patients and 2 for the other 13, so it varies very little. | Person 4 |
+| `sat_low_share` | Share of the patient's ratings that are low, from 0 to 1 | Number of valid ratings of 2 or below (the team's definition of a low rating) divided by the number of valid ratings. Ranges from 0.07 to 0.73 (median 0.40). | Person 4 |
+| `sat_n_ratings` | Number of valid ratings the patient gave | Count of the patient's non-missing ratings. Ranges from 9 to 34, so every patient has a satisfaction score. | Person 4 |
+| `sat_n_invalid` | Number of the patient's ratings that were out of range | Sum of `flag_satisfaction_invalid` across the patient's visits, meaning ratings of 6 that were set to missing. 372 patients have at least one, and at most 6. | Person 4 |
+
+The visit-level flag `flag_satisfaction_invalid` stays on the visit table and is not an ABT feature. Its effect on the ABT is through `sat_n_invalid`.

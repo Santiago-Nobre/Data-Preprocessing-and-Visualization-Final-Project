@@ -93,7 +93,7 @@ These are on the visit table, one value per visit.
 
 Columns owned: satisfaction. All changes are made in `clean_satisfaction(df)`. No rows are removed.
 
-Row counts are from the raw file (10,008 rows).
+Row counts are from the raw file (10,008 rows). None of Person 2's 8 exact duplicates has a rating of 6, so the counts are the same in the merged run.
 
 | Column | Problem | Rows affected | Decision | Reason |
 |---|---|---|---|---|
