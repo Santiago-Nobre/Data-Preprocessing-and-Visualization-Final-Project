@@ -1,0 +1,62 @@
+Fixes needed before submission (for Akshay)
+===========================================
+
+I went through every file in the repo. The merge is clean: the final notebook runs
+start to finish, it rebuilds ABT_city_hospital.csv exactly, and every function
+matches its owner's version. These are the problems left that are in your files.
+I have already fixed the notebook myself (see the end of this note).
+
+
+1. REPORT: wrong claim about the ratings of 6 (appears twice)
+-------------------------------------------------------------
+The report says keeping or capping the 6s would make General Practice the BEST
+department. It would actually be the SECOND best. ENT would be the best:
+
+                      Keep the 6s   Cap to 5
+    ENT                  4.13         3.76     <- best
+    General Practice     3.97         3.61     <- second
+
+(Section 2.4 of the report already says this correctly: "the two best departments".)
+
+a) Section 5.1, answer to "Which departments and patient groups report the lowest
+   satisfaction?" (report page 20)
+   Now:    "keeping or capping them would have made General Practice look like the
+            best department."
+   Change: "keeping or capping them would have made General Practice look like one
+            of the two best departments, second only to ENT."
+   (This is the same wording now used in the notebook's Summary cell.)
+
+b) Closing paragraph after "Summary of results" (report page 22)
+   Now:    "keeping them would have named General Practice the best department"
+   Change: "keeping them would have made General Practice the second-best
+            department, behind only ENT"
+
+
+2. DECISION_LOG.md: price range of the 10 long visits
+-----------------------------------------------------
+Person 2 section, duration_min row, "Reason" column.
+   Now:    "normal prices of £155–£308"
+   Change: "normal prices of about £156–£309"
+The real values are £155.57 to £308.52. The report already says £156 to £309, and
+the notebook now does too.
+
+
+3. Person4.ipynb: kernel name only exists on your machine
+---------------------------------------------------------
+Its metadata asks for a kernel called "programmingfordatascience", so it will not
+run on anyone else's computer until they pick a different kernel. Switch it to the
+standard Python 3 kernel and save. This does not affect the final notebook, which
+already uses the standard kernel.
+
+
+Already fixed in City_Hospital_Final.ipynb (no action needed)
+-------------------------------------------------------------
+- Summary, Q3 answer: "the best department" -> "one of the two best departments,
+  second only to ENT".
+- A.3, long durations: "£155–£308" -> "about £156–£309".
+- C.2, department by age group text: other departments take "5–8%" -> "4.7–8.0%"
+  (Orthopedics for 50-64 is 4.7%).
+- C.1, "Age and income before and after cleaning" chart: both x-axes were blank,
+  now labelled "Cleaning stage" (the brief asks for labelled axes on every chart).
+- A.3, wording: "the period described in PDF provided" -> "described in the brief".
+The ABT and every other number are unchanged.
